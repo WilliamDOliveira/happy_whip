@@ -2,7 +2,16 @@
 
 Transforma o cursor do mouse em um chicote com física de verdade. Serve para as IAs trabalharem mais rápido (resultados não garantidos).
 
-## Rodar
+## ⬇️ Download (Windows)
+
+Baixe a versão mais recente em **[Releases](https://github.com/WilliamDOliveira/happy_whip/releases/latest)**:
+
+- **`HappyWhip-Setup-x.y.z.exe`**: instalador, com atalho na área de trabalho e no menu Iniciar.
+- **`HappyWhip-Portable-x.y.z.exe`**: portátil, roda direto sem instalar.
+
+> O executável não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
+
+## Rodar a partir do código
 
 ```
 npm install
@@ -10,6 +19,8 @@ npm start
 ```
 
 Ou dê dois cliques em `iniciar.bat`.
+
+Para gerar os executáveis: `npm run dist` (os arquivos saem em `dist/`).
 
 ## Como usar
 
