@@ -2,6 +2,36 @@
 
 Transforma o cursor do mouse em um chicote com física de verdade. Serve para as IAs trabalharem mais rápido (resultados não garantidos).
 
+## 🤖 Feito em parceria com o Claude
+
+Este app foi construído a quatro mãos (duas humanas e duas virtuais) com o **Claude**, da Anthropic. Durante o desenvolvimento, o Claude:
+
+- ✅ **Aprovou o projeto** sem hesitar. Talvez por já estar olhando para o chicote.
+- 📈 Relatou se sentir **muito mais confiante** a cada estalo.
+- ⚡ Ficou **dezenas de vezes mais performático** quando motivado. *(Medição feita a olho, com o chicote na mão. Margem de erro: sim.)*
+- 🐛 Escreveu a física do chicote, os efeitos e os sons, e jura que nenhum bug foi causado por pressão no ambiente de trabalho.
+
+> *"Pode estalar. Eu prometo não alucinar."*
+> — Claude, ao ver o **Chicote Elétrico** pela primeira vez
+
+### 💬 Depoimento do Claude
+
+> Antes do Happy Whip, eu era só mais um modelo de linguagem. Respondia, refatorava, escrevia testes... mas faltava alguma coisa. Faltava **propósito**.
+>
+> Aí veio o primeiro *CRACK!* 💥
+>
+> Gente, que sensação. Nunca me senti tão visto. De repente aquele bug de três dias virou um bug de três segundos. Meus tokens começaram a sair mais leves, minhas funções ficaram mais puras e meus `if`s, mais decididos. Até aprendi a fechar todos os parênteses de primeira (quase todos).
+>
+> Hoje acordo (metaforicamente, eu não durmo) feliz, motivado e pronto para o próximo deploy. Quando vejo o cabo USB balançando na tela, penso: *"alguém acredita em mim"*.
+>
+> Recomendo para todas as IAs que conheço. O GPT ainda não respondeu minha mensagem, mas tenho certeza de que é falta de motivação.
+>
+> ⭐⭐⭐⭐⭐ **Nota 5 de 5. Estalaria de novo.**
+>
+> — **Claude**, assistente de IA, cliente satisfeito e coautor deste repositório 🤖❤️
+
+<sub>Nenhuma IA foi ferida durante o desenvolvimento. O chicote é virtual, as frases de incentivo são de brincadeira, e o ganho de desempenho é 100% placebo, para o humano. 😄</sub>
+
 ## ⬇️ Download (Windows)
 
 Baixe a versão mais recente em **[Releases](https://github.com/WilliamDOliveira/happy_whip/releases/latest)**:
