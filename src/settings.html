@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Happy Whip — Configurações</title>
+  <style>
+    :root {
+      --bg: #14110f; --panel: #1e1915; --panel2: #271f19; --line: #3a2f26;
+      --text: #f3e9dc; --muted: #a8988a; --accent: #e8a33d; --accent2: #ff6a2b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 14px/1.45 "Segoe UI", system-ui, sans-serif; user-select: none; }
+    header { display: flex; align-items: center; gap: 16px; padding: 20px 28px;
+      border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #221a14, var(--bg)); }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+    header p { margin: 2px 0 0; color: var(--muted); }
+    .logo { font-size: 38px; }
+    .spacer { flex: 1; }
+    .counter { text-align: right; }
+    .counter b { display: block; font-size: 26px; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .counter span { color: var(--muted); font-size: 12px; }
+    main { padding: 20px 28px 40px; display: grid; gap: 22px; }
+    h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      cursor: pointer; transition: border-color .15s, transform .1s, background .15s; }
+    .card:hover { border-color: #5a4838; }
+    .card:active { transform: scale(.98); }
+    .card.on { border-color: var(--accent); background: var(--panel2); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .card .em { font-size: 26px; }
+    .card .nm { font-weight: 600; margin-top: 4px; }
+    .card .ds { color: var(--muted); font-size: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #1a1208; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .field { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; }
+    .field label { color: var(--muted); }
+    .field output { text-align: right; font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    select, textarea { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px; font: inherit; }
+    textarea { min-height: 150px; resize: vertical; user-select: text; }
+    .sel { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin: 8px 0; }
+    .sel label { color: var(--muted); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 16px; font: inherit; cursor: pointer; }
+    button:hover { border-color: #5a4838; }
+    button.big { background: linear-gradient(180deg, var(--accent2), #c9410f); border-color: #ff8a55; color: #fff;
+      font-weight: 700; font-size: 16px; padding: 12px 22px; }
+    .toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .switch { width: 44px; height: 24px; border-radius: 999px; background: #3a2f26; position: relative; transition: background .15s; }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; transition: left .15s; }
+    .toggle.on .switch { background: var(--accent); }
+    .toggle.on .switch::after { left: 23px; }
+    .hint { color: var(--muted); font-size: 12px; }
+    kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+      padding: 1px 6px; font: 12px Consolas, monospace; }
+    .warn { color: #ffb36b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🪢</div>
+    <div>
+      <h1>Happy Whip</h1>
+      <p>Seu cursor agora é um chicote. As IAs agradecem (ou não).</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="counter"><b id="count">0</b><span>chicotadas aplicadas</span></div>
+  </header>
+
+  <main>
+    <section class="actions">
+      <div class="toggle" id="enabled"><div class="switch"></div><span>Chicote ativo</span></div>
+      <div class="spacer"></div>
+      <button class="big" id="test">💥 ESTALAR!</button>
+    </section>
+
+    <section>
+      <h2>Tipo de chicote</h2>
+      <div class="grid" id="whips"></div>
+    </section>
+
+    <section>
+      <h2>Efeitos especiais</h2>
+      <div class="chips" id="effects"></div>
+    </section>
+
+    <section class="row">
+      <div class="panel">
+        <h2>Ajustes</h2>
+        <div class="field"><label>Comprimento</label><input type="range" id="lengthScale" min="0.4" max="2" step="0.05"><output></output></div>
+        <div class="field"><label>Espessura</label><input type="range" id="thickness" min="0.5" max="2.5" step="0.05"><output></output></div>
+        <div class="field"><label>Sensibilidade do estalo</label><input type="range" id="sensitivity" min="0.3" max="2.5" step="0.05"><output></output></div>
+        <div class="field"><label>Força da chicotada</label><input type="range" id="lashPower" min="0.4" max="2" step="0.05"><output></output></div>
+        <div class="field"><label>Gravidade</label><input type="range" id="gravity" min="0" max="2.5" step="0.05"><output></output></div>
+        <div class="field"><label>Volume</label><input type="range" id="volume" min="0" max="1" step="0.05"><output></output></div>
+        <div class="sel"><label>Som</label><select id="sound"></select></div>
+        <div class="sel"><label>Clique que estala</label><select id="clickButton"></select></div>
+        <p class="hint" id="hookWarn"></p>
+      </div>
+      <div class="panel">
+        <h2>Frases de "incentivo" (uma por linha)</h2>
+        <textarea id="phrases" spellcheck="false"></textarea>
+        <div class="actions" style="margin-top:12px">
+          <div class="toggle" id="autostart"><div class="switch"></div><span>Iniciar com o Windows</span></div>
+          <div class="spacer"></div>
+          <button id="reset">Restaurar padrões</button>
+        </div>
+        <p class="hint" style="margin-top:14px">
+          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> liga/desliga ·
+          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>X</kbd> estala ·
+          Fechar esta janela mantém o chicote rodando na bandeja (perto do relógio).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

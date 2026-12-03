@@ -1,0 +1,16 @@
+{
+  "name": "happy-whip",
+  "version": "1.0.0",
+  "description": "Transforma o cursor do mouse em um chicote. Para as IAs trabalharem mais rápido.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^41.7.1"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5"
+  }
+}
