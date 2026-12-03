@@ -577,7 +577,7 @@
         case 'emoji':
           ctx.save(); ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
           ctx.translate(p.x, p.y); ctx.rotate(p.rot * p.life);
-          ctx.font = `${p.size}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.font = `${p.size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(p.text, 0, 0);
           ctx.restore();
@@ -594,7 +594,7 @@
       ctx.save();
       ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
       ctx.translate(t.x, t.y - k * 30); ctx.rotate(t.rot); ctx.scale(s, s);
-      ctx.font = '900 40px Impact, "Arial Black", sans-serif';
+      ctx.font = '900 40px Impact, "Arial Black", "Anton", "Ubuntu Condensed", "DejaVu Sans Condensed", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
       ctx.lineWidth = 9; ctx.strokeStyle = '#000'; ctx.strokeText(t.text, 3, 3);

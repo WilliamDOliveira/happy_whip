@@ -11,7 +11,7 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text);
-      font: 14px/1.45 "Segoe UI", system-ui, sans-serif; user-select: none; }
+      font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Ubuntu, "Noto Sans", sans-serif, "Noto Color Emoji"; user-select: none; }
     header { display: flex; align-items: center; gap: 16px; padding: 20px 28px;
       border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #221a14, var(--bg)); }
     header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
@@ -109,14 +109,14 @@
         <h2>Frases de "incentivo" (uma por linha)</h2>
         <textarea id="phrases" spellcheck="false"></textarea>
         <div class="actions" style="margin-top:12px">
-          <div class="toggle" id="autostart"><div class="switch"></div><span>Iniciar com o Windows</span></div>
+          <div class="toggle" id="autostart"><div class="switch"></div><span>Iniciar com o sistema</span></div>
           <div class="spacer"></div>
           <button id="reset">Restaurar padrões</button>
         </div>
         <p class="hint" style="margin-top:14px">
-          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> liga/desliga ·
-          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>X</kbd> estala ·
-          Fechar esta janela mantém o chicote rodando na bandeja (perto do relógio).
+          <kbd id="keyToggle">Ctrl+Alt+W</kbd> liga/desliga ·
+          <kbd id="keyCrack">Ctrl+Alt+X</kbd> estala ·
+          <span id="trayHint">Fechar esta janela mantém o chicote rodando na bandeja (perto do relógio).</span>
         </p>
       </div>
     </section>

@@ -1,14 +1,17 @@
 {
   "name": "happy-whip",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Transforma o cursor do mouse em um chicote. Para as IAs trabalharem mais rápido.",
   "main": "src/main.js",
   "author": "WilliamDOliveira",
   "homepage": "https://github.com/WilliamDOliveira/happy_whip",
   "scripts": {
     "start": "electron .",
-    "icon": "electron scripts/make-icon.js",
-    "dist": "npm run icon && electron-builder --win --x64"
+    "icon": "node scripts/make-icon.js",
+    "dist": "npm run icon && electron-builder --publish never",
+    "dist:win": "npm run icon && electron-builder --win --x64 --publish never",
+    "dist:mac": "npm run icon && electron-builder --mac --publish never",
+    "dist:linux": "npm run icon && electron-builder --linux --x64 --publish never"
   },
   "license": "MIT",
   "build": {
@@ -16,9 +19,10 @@
     "productName": "Happy Whip",
     "directories": { "output": "dist" },
     "npmRebuild": false,
+    "afterPack": "scripts/after-pack.js",
     "files": ["src/**/*", "package.json"],
+    "icon": "build/icon.png",
     "win": {
-      "icon": "build/icon.png",
       "target": ["nsis", "portable"]
     },
     "nsis": {
@@ -30,6 +34,19 @@
     },
     "portable": {
       "artifactName": "HappyWhip-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "hardenedRuntime": false,
+      "extendInfo": { "LSUIElement": true },
+      "artifactName": "HappyWhip-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Utility",
+      "artifactName": "HappyWhip-${version}-linux-x86_64.${ext}"
     }
   },
   "devDependencies": {

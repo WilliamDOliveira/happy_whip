@@ -1,12 +1,23 @@
 const {
-  app, BrowserWindow, screen, ipcMain, Tray, Menu, nativeImage, globalShortcut
+  app, BrowserWindow, screen, ipcMain, Tray, Menu, globalShortcut, systemPreferences
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const CATALOG = require('./catalog');
-const { makeIcon } = require('./icon');
+const { makeIcon, makeTrayIcon } = require('./icon');
+
+const IS_MAC = process.platform === 'darwin';
+const IS_LINUX = process.platform === 'linux';
+const IS_WAYLAND = IS_LINUX && (process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY);
+const AUTOSTART_SUPPORTED = !IS_LINUX; // setLoginItemSettings só existe no Windows e no macOS
+const KEYS = IS_MAC ? { toggle: '⌃⌥W', crack: '⌃⌥X' } : { toggle: 'Ctrl+Alt+W', crack: 'Ctrl+Alt+X' };
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+if (IS_LINUX) {
+  // janelas transparentes no X11; no Wayland roda via XWayland (o Wayland não informa o cursor global)
+  app.commandLine.appendSwitch('enable-transparent-visuals');
+  app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -59,6 +70,8 @@ function createOverlays() {
       transparent: true, frame: false, resizable: false, movable: false,
       alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false,
       fullscreenable: false, show: false, backgroundColor: '#00000000',
+      enableLargerThanScreen: true,          // macOS: permite cobrir a barra de menus
+      ...(IS_MAC ? { type: 'panel' } : {}),  // macOS: fica por cima até de apps em tela cheia
       webPreferences: {
         preload: path.join(__dirname, 'preload.js'),
         backgroundThrottling: false
@@ -66,7 +79,7 @@ function createOverlays() {
     });
     win.setIgnoreMouseEvents(true);
     win.setAlwaysOnTop(true, 'screen-saver');
-    win.setVisibleOnAllWorkspaces(true);
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     win.loadFile(path.join(__dirname, 'overlay.html'));
     win.webContents.on('did-finish-load', () => {
       win.setBounds({ x, y, width, height });
@@ -95,9 +108,24 @@ function startCursorPolling() {
 }
 
 // Cliques globais (opcional: depende do módulo nativo uiohook-napi)
-let hookAvailable = false;
+// hookStatus: 'ok' | 'mac-permission' | 'wayland' | 'error'
+let hookStatus = 'error';
 let uIOhook = null;
 function startMouseHook() {
+  if (IS_WAYLAND) { hookStatus = 'wayland'; return; }
+  if (IS_MAC && !systemPreferences.isTrustedAccessibilityClient(false)) {
+    // pede a permissão de Acessibilidade uma vez e espera o usuário liberar (sem reiniciar o app)
+    hookStatus = 'mac-permission';
+    systemPreferences.isTrustedAccessibilityClient(true);
+    const timer = setInterval(() => {
+      if (systemPreferences.isTrustedAccessibilityClient(false)) {
+        clearInterval(timer);
+        startMouseHook();
+        if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('hook-status', hookStatus);
+      }
+    }, 3000);
+    return;
+  }
   try {
     ({ uIOhook } = require('uiohook-napi'));
     const map = { 1: 'left', 2: 'right', 3: 'middle' };
@@ -107,7 +135,7 @@ function startMouseHook() {
       }
     });
     uIOhook.start();
-    hookAvailable = true;
+    hookStatus = 'ok';
   } catch (e) {
     console.warn('Clique global indisponível (uiohook-napi):', e.message);
   }
@@ -137,9 +165,9 @@ function rebuildTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: `Happy Whip — ${settings.crackCount} chicotadas`, enabled: false },
     { type: 'separator' },
-    { label: settings.enabled ? 'Ativo (Ctrl+Alt+W)' : 'Desativado (Ctrl+Alt+W)', type: 'checkbox',
+    { label: `${settings.enabled ? 'Ativo' : 'Desativado'} (${KEYS.toggle})`, type: 'checkbox',
       checked: settings.enabled, click: () => updateSettings({ enabled: !settings.enabled }) },
-    { label: 'Estalar agora (Ctrl+Alt+X)', click: () => broadcast('lash') },
+    { label: `Estalar agora (${KEYS.crack})`, click: () => broadcast('lash') },
     { type: 'separator' },
     { label: 'Tipo de chicote', submenu: CATALOG.WHIPS.map((w) => ({
       label: `${w.emoji}  ${w.name}`, type: 'radio', checked: settings.whip === w.id,
@@ -155,9 +183,9 @@ function rebuildTrayMenu() {
     })) },
     { type: 'separator' },
     { label: 'Configurações…', click: openSettings },
-    { label: 'Iniciar com o Windows', type: 'checkbox',
+    ...(AUTOSTART_SUPPORTED ? [{ label: 'Iniciar com o sistema', type: 'checkbox',
       checked: app.getLoginItemSettings().openAtLogin,
-      click: (item) => app.setLoginItemSettings({ openAtLogin: item.checked }) },
+      click: (item) => app.setLoginItemSettings({ openAtLogin: item.checked }) }] : []),
     { type: 'separator' },
     { label: 'Sair', click: () => app.quit() }
   ]);
@@ -175,9 +203,12 @@ ipcMain.handle('reset-settings', () => {
   updateSettings({});
   return settings;
 });
-ipcMain.handle('get-autostart', () => app.getLoginItemSettings().openAtLogin);
+ipcMain.handle('get-autostart', () => AUTOSTART_SUPPORTED && app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('set-autostart', (_e, v) => { app.setLoginItemSettings({ openAtLogin: !!v }); rebuildTrayMenu(); return !!v; });
-ipcMain.handle('hook-available', () => hookAvailable);
+ipcMain.handle('hook-status', () => hookStatus);
+ipcMain.handle('platform-info', () => ({
+  platform: process.platform, wayland: IS_WAYLAND, autostart: AUTOSTART_SUPPORTED, keys: KEYS
+}));
 ipcMain.on('test-crack', () => broadcast('lash'));
 
 let trayRefreshTimer = null;
@@ -218,6 +249,11 @@ async function runSelfTest(outDir) {
     fs.writeFileSync(path.join(outDir, `${w.id}-lash.png`), img2.toPNG());
     await wait(500);
   }
+  openSettings();
+  settingsWin.webContents.on('console-message', (_e, level, msg) => console.log('[settings]', msg));
+  await wait(2000);
+  const img3 = await settingsWin.webContents.capturePage();
+  fs.writeFileSync(path.join(outDir, 'settings.png'), img3.toPNG());
   console.log('SELFTEST crack events:', crackEvents);
   app.exit(0);
 }
@@ -226,14 +262,15 @@ async function runSelfTest(outDir) {
 app.on('second-instance', openSettings);
 
 app.whenReady().then(() => {
-  app.setAppUserModelId('happy.whip');
+  if (process.platform === 'win32') app.setAppUserModelId('happy.whip');
+  if (IS_MAC && app.dock) app.dock.hide(); // app de barra de menus, sem ícone no Dock
   loadSettings();
   createOverlays();
   if (process.env.HAPPY_WHIP_SELFTEST) { runSelfTest(process.env.HAPPY_WHIP_SELFTEST); return; }
   startCursorPolling();
   startMouseHook();
 
-  tray = new Tray(makeIcon(32));
+  tray = new Tray(makeTrayIcon());
   tray.on('click', openSettings);
   rebuildTrayMenu();
 

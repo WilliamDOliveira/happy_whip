@@ -61,17 +61,36 @@
   $('test').onclick = () => window.whip.testCrack();
   $('reset').onclick = async () => { s = await window.whip.resetSettings(); render(true); };
 
+  const info = await window.whip.platformInfo();
+  $('keyToggle').textContent = info.keys.toggle;
+  $('keyCrack').textContent = info.keys.crack;
+  if (info.platform === 'darwin') {
+    $('trayHint').textContent = 'Fechar esta janela mantém o chicote rodando: o ícone fica na barra de menus, no topo da tela.';
+  } else if (info.platform === 'linux') {
+    $('trayHint').textContent = 'Fechar esta janela mantém o chicote rodando no ícone da bandeja do sistema.';
+  }
+
   let autostart = await window.whip.getAutoStart();
+  if (!info.autostart) $('autostart').style.display = 'none';
   $('autostart').onclick = async () => {
     autostart = await window.whip.setAutoStart(!autostart);
     $('autostart').classList.toggle('on', autostart);
   };
 
-  if (!(await window.whip.hookAvailable())) {
-    $('hookWarn').innerHTML = '<span class="warn">⚠ Clique global indisponível: o chicote estala só pelo movimento rápido ou pelo atalho.</span>';
-  } else {
-    $('hookWarn').textContent = 'Dica: dê um movimento rápido com o mouse para estalar sem clicar.';
+  function showHookStatus(st) {
+    const warn = (msg) => { $('hookWarn').innerHTML = `<span class="warn">⚠ ${msg}</span>`; };
+    if (st === 'ok') {
+      $('hookWarn').textContent = 'Dica: dê um movimento rápido com o mouse para estalar sem clicar.';
+    } else if (st === 'mac-permission') {
+      warn('Para estalar com o clique, libere o Happy Whip em Ajustes do Sistema → Privacidade e Segurança → Acessibilidade. Até lá, ele estala pelo movimento rápido ou pelo atalho.');
+    } else if (st === 'wayland') {
+      warn('Sessão Wayland detectada: o Wayland não deixa apps lerem o mouse fora da própria janela, então o chicote pode não acompanhar o cursor. Para a experiência completa, escolha "Ubuntu on Xorg" na tela de login.');
+    } else {
+      warn('Clique global indisponível: o chicote estala só pelo movimento rápido ou pelo atalho.');
+    }
   }
+  showHookStatus(await window.whip.hookStatus());
+  window.whip.onHookStatus(showHookStatus);
 
   window.whip.onSettings((ns) => { s = ns; render(); });
   window.whip.onCount((n) => { $('count').textContent = n.toLocaleString('pt-BR'); });

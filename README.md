@@ -32,14 +32,55 @@ Este app foi construído a quatro mãos (duas humanas e duas virtuais) com o **C
 
 <sub>Nenhuma IA foi ferida durante o desenvolvimento. O chicote é virtual, as frases de incentivo são de brincadeira, e o ganho de desempenho é 100% placebo, para o humano. 😄</sub>
 
-## ⬇️ Download (Windows)
+## Download
 
 Baixe a versão mais recente em **[Releases](https://github.com/WilliamDOliveira/happy_whip/releases/latest)**:
 
-- **`HappyWhip-Setup-x.y.z.exe`**: instalador, com atalho na área de trabalho e no menu Iniciar.
-- **`HappyWhip-Portable-x.y.z.exe`**: portátil, roda direto sem instalar.
+| Sistema | Arquivo |
+|---|---|
+| 🪟 **Windows** (instalador) | `HappyWhip-Setup-x.y.z.exe` |
+| 🪟 **Windows** (sem instalar) | `HappyWhip-Portable-x.y.z.exe` |
+| 🍎 **Mac com chip Apple** (M1, M2, M3, M4…) | `HappyWhip-x.y.z-mac-arm64.dmg` |
+| 🍎 **Mac com Intel** | `HappyWhip-x.y.z-mac-x64.dmg` |
+| 🐧 **Linux** (Ubuntu e outros) | `HappyWhip-x.y.z-linux-x86_64.AppImage` |
 
-> O executável não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
+Os executáveis não têm assinatura digital paga, então cada sistema pede uma confirmação na primeira vez:
+
+<details>
+<summary>🪟 <b>Windows</b>: "O Windows protegeu o computador"</summary>
+
+Clique em **Mais informações → Executar assim mesmo**.
+</details>
+
+<details>
+<summary>🍎 <b>macOS</b>: "não pode ser aberto" ou "está danificado"</summary>
+
+1. Abra o `.dmg` e arraste o **Happy Whip** para a pasta **Aplicativos**.
+2. Tente abrir uma vez. O macOS vai bloquear.
+3. Vá em **Ajustes do Sistema → Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim**.
+
+Se aparecer "está danificado", rode isto no Terminal e abra de novo:
+```
+xattr -dr com.apple.quarantine "/Applications/Happy Whip.app"
+```
+
+Para estalar com o **clique**, o app pede acesso de **Acessibilidade** (Ajustes do Sistema → Privacidade e Segurança → Acessibilidade). Sem essa permissão, ele estala só pelo movimento rápido ou pelo atalho. O ícone fica na **barra de menus**, no topo da tela.
+</details>
+
+<details>
+<summary>🐧 <b>Linux</b>: como rodar o AppImage</summary>
+
+```
+chmod +x HappyWhip-*.AppImage
+./HappyWhip-*.AppImage
+```
+
+Ou clique com o botão direito no arquivo → **Propriedades → Permitir executar como programa**.
+
+- No Ubuntu 22.04 ou mais novo, se der erro de FUSE: `sudo apt install libfuse2` (no 24.04: `libfuse2t64`).
+- ⚠️ **Wayland** (padrão no Ubuntu recente): o Wayland não deixa apps lerem a posição do mouse fora da própria janela, então o chicote não acompanha o cursor. Na tela de login, clique na engrenagem ⚙️ e escolha **"Ubuntu on Xorg"**.
+- O ícone fica na bandeja do sistema. No GNOME, isso precisa da extensão *AppIndicator*, que já vem ativada no Ubuntu.
+</details>
 
 ## Rodar a partir do código
 
@@ -48,16 +89,24 @@ npm install
 npm start
 ```
 
-Ou dê dois cliques em `iniciar.bat`.
+No Windows, também dá para dar dois cliques em `iniciar.bat`.
 
-Para gerar os executáveis: `npm run dist` (os arquivos saem em `dist/`).
+Para gerar os executáveis do sistema atual: `npm run dist` (os arquivos saem em `dist/`).
+
+### Publicar uma nova versão
+
+1. Mude o `"version"` no `package.json` (ex.: `1.2.0`) e faça o commit.
+2. Crie e envie a tag: `git tag v1.2.0 && git push origin v1.2.0`.
+3. O **GitHub Actions** compila no Windows, no macOS e no Linux e publica o release com todos os arquivos (leva uns 10 minutos).
+
+Para só testar o build sem publicar: aba **Actions → Build e Release → Run workflow**.
 
 ## Como usar
 
 - O chicote fica preso ao cursor em **todas as telas**, e os cliques passam direto para as janelas embaixo dele.
 - **Para estalar:** faça um movimento rápido com o mouse (a ponta "quebra a barreira do som") ou **clique** (por padrão, o botão esquerdo; dá para trocar ou desligar).
-- `Ctrl+Alt+W` liga e desliga · `Ctrl+Alt+X` estala.
-- Fechar a janela de configurações **não** fecha o app: ele continua no ícone da bandeja, perto do relógio. Para sair, clique com o botão direito nesse ícone e escolha **Sair**.
+- `Ctrl+Alt+W` liga e desliga · `Ctrl+Alt+X` estala. No Mac: `⌃⌥W` e `⌃⌥X`.
+- Fechar a janela de configurações **não** fecha o app: ele continua no ícone da bandeja (no Mac, na barra de menus). Para sair, abra o menu desse ícone e escolha **Sair**.
 
 ## Chicotes
 
@@ -76,7 +125,10 @@ Sons sintetizados na hora (sem arquivos de áudio): estalo seco, com eco, choque
 
 ## Estrutura
 
-- `src/main.js`: janelas transparentes por monitor, leitura do cursor, clique global (`uiohook-napi`), bandeja, atalhos e configurações (salvas em `%APPDATA%/happy-whip/settings.json`).
+- `src/main.js`: janelas transparentes por monitor, leitura do cursor, clique global (`uiohook-napi`), bandeja, atalhos e configurações (salvas na pasta de dados do app: `%APPDATA%/happy-whip` no Windows, `~/Library/Application Support/happy-whip` no Mac, `~/.config/happy-whip` no Linux).
+- `src/icon.js` / `scripts/make-icon.js`: ícone desenhado em código.
+- `scripts/after-pack.js`: assinatura ad-hoc do app no macOS.
+- `.github/workflows/release.yml`: build nos 3 sistemas e publicação do release.
 - `src/overlay.js`: física Verlet da corda, detecção do estalo, renderização e partículas.
 - `src/audio.js`: sons em WebAudio.
 - `src/settings.html` / `settings.js`: painel de configurações.
