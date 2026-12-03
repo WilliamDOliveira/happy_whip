@@ -3,12 +3,38 @@
   "version": "1.0.0",
   "description": "Transforma o cursor do mouse em um chicote. Para as IAs trabalharem mais rápido.",
   "main": "src/main.js",
+  "author": "WilliamDOliveira",
+  "homepage": "https://github.com/WilliamDOliveira/happy_whip",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "icon": "electron scripts/make-icon.js",
+    "dist": "npm run icon && electron-builder --win --x64"
   },
   "license": "MIT",
+  "build": {
+    "appId": "io.github.williamdoliveira.happywhip",
+    "productName": "Happy Whip",
+    "directories": { "output": "dist" },
+    "npmRebuild": false,
+    "files": ["src/**/*", "package.json"],
+    "win": {
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Happy Whip",
+      "artifactName": "HappyWhip-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "HappyWhip-Portable-${version}.${ext}"
+    }
+  },
   "devDependencies": {
-    "electron": "^41.7.1"
+    "electron": "^41.7.1",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "uiohook-napi": "^1.5.5"
