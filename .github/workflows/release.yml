@@ -54,12 +54,27 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Se o release já foi criado à mão (com arquivos testados), não mexe nele.
+      - name: Verifica se o release já existe
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+            echo "Release ${{ github.ref_name }} já existe: nada será alterado."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v4
+        if: steps.check.outputs.exists == 'false'
         with:
           path: out
           merge-multiple: true
 
       - uses: softprops/action-gh-release@v2
+        if: steps.check.outputs.exists == 'false'
         with:
           name: Happy Whip ${{ github.ref_name }}
           files: out/*

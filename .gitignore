@@ -7,3 +7,4 @@ Thumbs.db
 .vscode/
 .claude/
 build/
+releases/
